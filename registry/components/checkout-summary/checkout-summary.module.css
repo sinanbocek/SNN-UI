@@ -10,7 +10,7 @@
 .itemPrice span { color: var(--text-muted); font-size: var(--text-xs); }
 .promo { min-height: 2.5rem; }
 .promoRow { display: flex; gap: var(--space-2); }
-.promoRow input { flex: 1; min-width: 0; min-height: 2.5rem; padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); }
+.promoRow input { flex: 1; min-width: 0; min-height: 2.5rem; padding: 0 var(--space-3); border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); }
 .promoRow input:focus-visible { outline: var(--focus-outline-width, 2px) solid var(--focus-outline, var(--accent)); outline-offset: 1px; }
 .promoRow input[aria-invalid="true"] { border-color: var(--danger); }
 .error { margin: var(--space-1) 0 0; color: var(--danger); font-size: var(--text-xs); }

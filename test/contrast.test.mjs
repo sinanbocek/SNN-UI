@@ -77,6 +77,22 @@ test("denetim bileşenleri sınırını süs çizgisinden değil --border-contro
     ["date-picker/date-picker.module.css", ".trigger {"],
     ["otp-input/otp-input.module.css", ".input {"],
     ["mention-input/mention-input.module.css", ".field {"],
+    // Bloklarda kendi çizilen kutular (kupon, e-posta, şifre, hücre girişi, satır seçimi)
+    ["action-morph/action-morph.module.css", ".field {"],
+    ["cart-drawer/cart-drawer.module.css", ".couponRow input {"],
+    ["checkout-summary/checkout-summary.module.css", ".promoRow input {"],
+    ["color-picker/color-picker.module.css", ".field {"],
+    ["hero-signup/hero-signup.module.css", ".field {"],
+    ["invoice-studio/invoice-studio.module.css", ".cell input, .note textarea {"],
+    ["market-terminal/market-terminal.module.css", ".field input {"],
+    ["password-field/password-field.module.css", ".shell {"],
+    ["password-strength/password-strength.module.css", ".shell {"],
+    ["settings-command/settings-command.module.css", ".trigger {"],
+    ["settings-command/settings-command.module.css", ".paletteInput {"],
+    ["site-footer/site-footer.module.css", ".newsletterRow {"],
+    ["sortable-data-table/sortable-data-table.module.css", ".selectBox {"],
+    ["team-members/team-members.module.css", ".tagBox {"],
+    ["wallet-card/wallet-card.module.css", ".money input {"],
   ];
   const problems = controls.flatMap(([file, selector]) => {
     const source = readFileSync(path.join(root, "registry/components", file), "utf8");

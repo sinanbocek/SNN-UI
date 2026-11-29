@@ -62,7 +62,7 @@
 .watchPrice small { font-size: var(--text-xs); }
 .ticket { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-muted); }
 .field { display: grid; gap: var(--space-1); font-size: var(--text-xs); color: var(--text-secondary); }
-.field input { min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.field input { min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .field input:focus-visible { outline: var(--focus-outline-width, 2px) solid var(--focus-outline, var(--accent)); outline-offset: var(--focus-outline-offset, 2px); }
 .field input[aria-invalid="true"] { border-color: var(--danger); }
 .facts { display: grid; gap: var(--space-1); margin: 0; font-size: var(--text-sm); }
