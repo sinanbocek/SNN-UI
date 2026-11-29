@@ -114,7 +114,11 @@ function HelpSearch({ articles, topics, compact, quickSearches, onOpen, announce
       .map(hit => hit.article);
   }, [articles, key]);
 
-  useEffect(() => { setIndex(-1); if (key) announce(hits.length ? `${hits.length} sonuç` : "Sonuç bulunamadı"); }, [key, hits.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Arama ya da sonuç sayısı değişince seçili sıra sıfırlanır (render sırasında, önceki değeri saklayarak).
+  const resetKey = `${key}|${hits.length}`;
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+  if (resetKey !== prevResetKey) { setPrevResetKey(resetKey); setIndex(-1); }
+  useEffect(() => { if (key) announce(hits.length ? `${hits.length} sonuç` : "Sonuç bulunamadı"); }, [key, hits.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const topicName = (article: HelpArticle) => topics.find(topic => topic.id === article.topicId)?.title ?? "";
   const open = key.length > 0;
@@ -218,13 +222,13 @@ export function HelpCenter({
   const [section, setSection] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const headings = useRef<Record<string, HTMLElement | null>>({});
-  const direction = useRef(1);
+  const [direction, setDirection] = useState(1);
 
   const article = articleId ? articles.find(item => item.id === articleId) : undefined;
   const topic = topics.find(item => item.id === (article?.topicId ?? topicId));
   const depth = articleId ? 2 : topicId ? 1 : 0;
-  const lastDepth = useRef(depth);
-  if (lastDepth.current !== depth) { direction.current = depth > lastDepth.current ? 1 : -1; lastDepth.current = depth; }
+  const [lastDepth, setLastDepth] = useState(depth);
+  if (lastDepth !== depth) { setLastDepth(depth); setDirection(depth > lastDepth ? 1 : -1); }
 
   function go(next: { topicId: string | null; articleId: string | null }) {
     setTopicId(next.topicId); setArticleId(next.articleId);
@@ -241,7 +245,9 @@ export function HelpCenter({
     for (const item of article.sections) { const node = headings.current[item.id]; if (node && node.getBoundingClientRect().top <= top) current = item.id; }
     setSection(current);
   }
-  useEffect(() => { setSection(article?.sections[0]?.id ?? ""); }, [articleId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Makale değişince ana hattaki bölüm ilk bölüme döner (render sırasında, önceki değeri saklayarak).
+  const [prevArticleId, setPrevArticleId] = useState<string | null | undefined>(undefined);
+  if (articleId !== prevArticleId) { setPrevArticleId(articleId); setSection(article?.sections[0]?.id ?? ""); }
 
   function jump(id: string) {
     const node = headings.current[id];
@@ -259,7 +265,7 @@ export function HelpCenter({
 
   const slide = reduced
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: motionTokens.duration.instant } }
-    : { initial: { opacity: 0, x: 24 * direction.current }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 * direction.current }, transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] as [number, number, number, number] } };
+    : { initial: { opacity: 0, x: 24 * direction }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 * direction }, transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] as [number, number, number, number] } };
 
   const popular = articles.filter(item => item.popular);
   const countIn = (id: string) => articles.filter(item => item.topicId === id).length;
