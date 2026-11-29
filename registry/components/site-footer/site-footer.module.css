@@ -23,8 +23,8 @@
 /* Bülten: girdi ve düğme tek kabuğu paylaşır; kabuk doğrulama durumunu yalnız kenarlığıyla taşır. */
 .newsletter { display: grid; gap: var(--space-2); max-width: 400px; margin-top: var(--space-5); }
 .newsletterTitle { margin: 0; font-size: var(--text-sm); font-weight: 500; }
-.newsletterRow { display: flex; height: var(--control-height-md); align-items: center; gap: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-control); padding: 3px 3px 3px var(--space-4); background: var(--surface); transition: border-color var(--duration-fast) var(--ease-standard); }
-.newsletterRow:focus-within { border-color: var(--border-strong); }
+.newsletterRow { display: flex; height: var(--control-height-md); align-items: center; gap: var(--space-2); border: 1px solid var(--border-control); border-radius: var(--radius-control); padding: 3px 3px 3px var(--space-4); background: var(--surface); transition: border-color var(--duration-fast) var(--ease-standard); }
+.newsletterRow:focus-within { border-color: var(--border-control-hover); }
 .newsletterRow[data-invalid] { border-color: var(--danger); }
 .newsletterInput { width: 100%; min-width: 0; flex: 1; border: 0; padding: 0; background: none; color: var(--foreground); font: inherit; font-size: var(--text-sm); }
 .newsletterInput::placeholder { color: var(--text-muted); }

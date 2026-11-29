@@ -44,7 +44,7 @@
 .selectHit { position: relative; display: flex; width: 100%; height: var(--table-head-height, 44px); align-items: center; cursor: pointer; }
 .table td .selectHit { height: min(44px, var(--table-row-height, 52px)); }
 .selectInput { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.selectBox { position: relative; display: block; width: 18px; height: 18px; flex: none; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--surface); color: var(--control-glyph); pointer-events: none; transition: border-color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
+.selectBox { position: relative; display: block; width: 18px; height: 18px; flex: none; border: 1px solid var(--border-control); border-radius: 5px; background: var(--surface); color: var(--control-glyph); pointer-events: none; transition: border-color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
 .selectBox[data-on] { border-color: var(--control-on); }
 .selectFill { position: absolute; inset: -1px; border-radius: inherit; background: var(--control-on); }
 .selectMark { position: absolute; inset: -1px; width: 18px; height: 18px; overflow: visible; }

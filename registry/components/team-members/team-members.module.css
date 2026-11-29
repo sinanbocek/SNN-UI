@@ -7,7 +7,7 @@
 .invite { display: grid; gap: var(--space-2); }
 .inviteLabel { font-size: var(--text-sm); font-weight: 500; }
 .inviteRow { display: flex; align-items: flex-start; gap: var(--space-3); }
-.tagBox { display: flex; min-width: 0; min-height: var(--control-height-md); flex: 1; flex-wrap: wrap; align-items: center; gap: var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-control); padding: var(--space-1) var(--space-2); background: var(--surface); cursor: text; transition: border-color var(--duration-fast) var(--ease-standard); }
+.tagBox { display: flex; min-width: 0; min-height: var(--control-height-md); flex: 1; flex-wrap: wrap; align-items: center; gap: var(--space-2); border: 1px solid var(--border-control); border-radius: var(--radius-control); padding: var(--space-1) var(--space-2); background: var(--surface); cursor: text; transition: border-color var(--duration-fast) var(--ease-standard); }
 .tagBox:focus-within { border-color: var(--accent); outline: var(--focus-outline-width) solid var(--focus-outline); outline-offset: var(--focus-outline-offset); }
 .tagBox[data-invalid="true"] { border-color: var(--danger); }
 .tag { display: inline-flex; max-width: 100%; align-items: center; gap: var(--space-1); border-radius: var(--radius-pill); padding: 0 var(--space-1) 0 var(--space-3); color: var(--foreground); background: var(--accent-subtle); font-size: var(--text-sm); }

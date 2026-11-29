@@ -62,7 +62,7 @@
 .hue { --track: linear-gradient(to right, #f00 11px, #ff0 calc(11px + (100% - 22px) * .1666), #0f0 calc(11px + (100% - 22px) * .3333), #0ff 50%, #00f calc(11px + (100% - 22px) * .6666), #f0f calc(11px + (100% - 22px) * .8333), #f00 calc(100% - 11px)); }
 .alpha { --track: linear-gradient(to right, transparent 11px, var(--picker-opaque) calc(100% - 11px)), var(--checker); }
 
-.field { display: flex; height: 40px; align-items: stretch; overflow: hidden; margin-top: 2px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-muted); transition: border-color var(--duration-fast) var(--ease-standard); }
+.field { display: flex; height: 40px; align-items: stretch; overflow: hidden; margin-top: 2px; border: 1px solid var(--border-control); border-radius: 14px; background: var(--surface-muted); transition: border-color var(--duration-fast) var(--ease-standard); }
 .field[data-invalid] { border-color: var(--danger); }
 .format {
   display: flex; min-width: 56px; align-items: center; justify-content: center; padding: 0 10px; border: 0; border-right: 1px solid var(--border); background: transparent;
@@ -107,5 +107,5 @@
   .add:hover { border-color: var(--foreground); color: var(--foreground); }
 }
 @media (max-width: 360px) { .against { display: none; } }
-@media (prefers-contrast: more) { .trigger, .panel, .field { border-color: var(--border-strong); } }
+@media (prefers-contrast: more) { .trigger, .panel { border-color: var(--border-strong); } .field { border-color: var(--border-control-hover); } }
 @media (prefers-reduced-motion: reduce) { .areaThumb, .sliderThumb, .swatchChip, .iconButton, .add { transition: none; } }

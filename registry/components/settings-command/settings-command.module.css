@@ -3,7 +3,7 @@
 .status, .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .title { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; letter-spacing: var(--tracking-display); }
-.trigger { display: inline-flex; min-height: var(--control-height-md); min-width: min(100%, 17rem); align-items: center; gap: var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-control); padding-inline: var(--space-3); color: var(--text-secondary); background: var(--surface); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard); }
+.trigger { display: inline-flex; min-height: var(--control-height-md); min-width: min(100%, 17rem); align-items: center; gap: var(--space-2); border: 1px solid var(--border-control); border-radius: var(--radius-control); padding-inline: var(--space-3); color: var(--text-secondary); background: var(--surface); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard); }
 .trigger:focus-visible { outline: var(--focus-outline-width) solid var(--focus-outline); outline-offset: var(--focus-outline-offset); }
 .trigger:disabled { cursor: not-allowed; opacity: .6; }
 @media (hover: hover) and (pointer: fine) { .trigger:hover:not(:disabled) { border-color: var(--accent); } }
@@ -50,7 +50,7 @@
 
 .palette { width: min(calc(100vw - var(--space-8)), 36rem); }
 .paletteBody { display: grid; gap: var(--space-3); }
-.paletteInput { min-height: var(--control-height-md); border: 1px solid var(--border-strong); border-radius: var(--radius-control); padding-inline: var(--space-3); color: inherit; background: var(--surface); font: inherit; font-size: var(--text-sm); }
+.paletteInput { min-height: var(--control-height-md); border: 1px solid var(--border-control); border-radius: var(--radius-control); padding-inline: var(--space-3); color: inherit; background: var(--surface); font: inherit; font-size: var(--text-sm); }
 .paletteInput:focus-visible { border-color: var(--accent); outline: var(--focus-outline-width) solid var(--focus-outline); outline-offset: var(--focus-outline-offset); }
 .paletteEmpty { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
 .paletteGroup { display: grid; gap: var(--space-1); }
