@@ -4,7 +4,7 @@
   "title": "Simgeli kayan sekme çubuğu",
   "description": "Uygulamanın birkaç eş bölümü arasında geçiş yapan simgeli sekme çubuğu. Seçili sekmeyi gösteren yüzey yeni sekmeye tek şekil olarak yer değiştirir; yüzey sürüklenip bırakılırsa en yakın sekme seçilir, hızlı fırlatma en az bir sekme ilerletir, uçlarda direnç vardır. Fareyle başka sekmenin üstüne gelince yüzey o yöne meyleder. Etiket modu üç seçenek: yalnız seçili / hepsi / hiçbiri; eski etiket hemen söner, yenisi yüzey ulaşınca belirir. Rozet sayısı dönen rakamlarla değişir. Kontrollüdür; Sol/Sağ/Home/End ile gezilir. \"Hareketi azalt\" açıkken yüzey yerine atlar.",
   "dependencies": [
-    "@snn/abacus-core@github:sinanbocek/SNN-Abacus-Core#semver:^4.4.0",
+    "@snn/abacus-core@github:sinanbocek/SNN-Abacus-Core#semver:^5.0.0",
     "motion"
   ],
   "registryDependencies": [

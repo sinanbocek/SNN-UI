@@ -5,7 +5,7 @@
   "description": "Blok: bir yanda giriş formu (e-posta, parola, beni hatırla, parolamı unuttum, sağlayıcı düğmesi, kayıt ol), öbür yanda fotoğraf ve alıntı. Alan hataları alandan çıkınca ve gönderimde; reddedilen girişte hata kutusu (metni `error` ile değişir). Başlangıç değerleri `defaultValues`, test kimliği `data-testid`. 768 px altında görsel ince şeride iner. Yalnız görünümdür.",
   "dependencies": [
     "motion",
-    "@snn/abacus-core@github:sinanbocek/SNN-Abacus-Core#semver:^4.4.0"
+    "@snn/abacus-core@github:sinanbocek/SNN-Abacus-Core#semver:^5.0.0"
   ],
   "registryDependencies": [
     "@snn-ui/snn-foundation",
