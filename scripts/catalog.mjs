@@ -15,7 +15,7 @@ export const INSTALL_ROOT = "@components/snn";
  * shadcn add bu aralığı kuran projenin package.json'ına yazar; eski kalırsa projedeki yeni sürümü düşürür.
  * Vaka: Furkan-Ambalaj-Teklif 2026-11-26, ^4.4.0 → ^4.3.0.
  */
-export const ABACUS_RANGE = "^4.4.0";
+export const ABACUS_RANGE = "^5.0.0";
 const ABACUS_DEP = `@snn/abacus-core@github:sinanbocek/SNN-Abacus-Core#semver:${ABACUS_RANGE}`;
 
 export const foundation = [
