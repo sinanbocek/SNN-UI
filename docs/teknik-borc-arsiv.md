@@ -26,3 +26,7 @@
   - **Ne yapıldı (sade):** Çekirdek 5.0.0'a yükseltildi. Katalogdaki aralık (`ABACUS_RANGE`), playground ve `KAYNAK.md` de `^5.0.0` oldu; `public/r` yeniden üretildi.
   - **Ölçülen sonuç:** Kırıcı değişiklikler `text.company`, `text.phone`, `text.plate(...).yeniKayit` ve `title` içindeki `TYC` istisnasında. Katalogda bunlardan yalnız `text.title` kullanılıyor (`sign-in-format.ts`, kişi adı); `TYC` girdisi yok, ekrana yansıyan fark yok. `mask.phone` 10 haneli numarada değişmedi. Kırmızı tek denetim `abacus-version` testiydi (aralık 4.4.0'da kalmıştı). Geçişten sonra `npm test` 143/143, `npm run typecheck` temiz.
   - **Ders:** Çekirdek yayılım PR'ı yalnız kök `package.json`'ı değiştirir; katalog aralığı ve playground elle izlenir. `abacus-version` testi bu farkı yakaladı.
+- **Kapanış:** 2026-11-29 — **TB-005: Geliştirme aracı shadcn altında yaması alınamayan iki güvenlik uyarısı.**
+  - **Ne yapıldı (sade):** `shadcn` 4.21.5'ten 4.23.1'e yükseltildi. Yeni sürüm `ts-morph` 28 üzerinden `minimatch` 11'i getiriyor; uyarı #20 böylece yamalandı. Uyarı #19 (`deepmerge`) GitHub tarafından geri çekildi (API 410 "withdrawn").
+  - **Ölçülen sonuç:** Zincir `shadcn@4.23.1` → `ts-morph@28.0.0` → `@ts-morph/common@0.29.1` → `minimatch@11.0.9` (yama sınırı 11.0.1). `npm run build` sonrası `public/r` ve `registry.json` birebir aynı.
+  - **Ders:** "Üst paket kabul etmiyor" diye beklemeye alınan uyarı, üst paketin yeni sürümüyle kendiliğinden çözülebilir; Dependabot bunu kendisi önermez, elle ölçmek gerekir.
