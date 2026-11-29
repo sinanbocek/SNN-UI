@@ -32,7 +32,8 @@
   --surface-muted: var(--neutral-2);
   --foreground: var(--neutral-11);
   --text-secondary: var(--neutral-8);
-  --text-muted: var(--neutral-7);
+  /* --neutral-7 (59%) beyazda 4,1:1 veriyordu; WCAG AA gövde metni 4,5:1 ister. 54% soluk yüzeyde de 4,7:1 verir (test/contrast.test.mjs). */
+  --text-muted: oklch(54% 0 0);
   --border: oklch(93.5% 0 0);
   --border-subtle: oklch(96.5% 0 0);
   --border-strong: oklch(82% 0 0);

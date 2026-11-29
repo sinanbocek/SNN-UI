@@ -18,7 +18,7 @@ Plan: `SNN-Standartlar/docs/arayuz-standardi-plani.md`.
 5. **Projeler kendiliğinden güncellenmez.** Katalog değişikliği hiçbir projenin ekranını değiştirmez; proje `shadcn add --overwrite` ile kendisi ister.
 6. **Görsel denetim (PR'dan önce zorunlu).** Yeni ya da değişen her bileşen için galeride 1400 px ve 390 px genişlikte ekran görüntüsü alınır:
    `npm run shots -- <bileşen-adı>` (çıktı `shots/`, git'e girmez). Görüntü `usage-pricing` ve `bar-chart` ile yan yana bakılır: boşluk düzeni, başlık sıralaması,
-   üzerine gelme ve basma durumları, hareket, yazı tipi (betik yüklü yazı tiplerini de yazar; "YOK" görürsen dur). PR gövdesine ekran görüntüleri ya da
+   üzerine gelme ve basma durumları, hareket, yazı tipi (betik yüklü yazı tiplerini de yazar; "YOK" görürsen dur). Bakarken `docs/gorsel-denetim.md` listesi kullanılır. PR gövdesine ekran görüntüleri ya da
    bileşen başına tek cümlelik görsel değerlendirme yazılır. Vaka: 2026-10-15, dalga 3 blokları galeride kalitesiz çıktı; yazı tipi hiç yüklenmiyordu ve kimse ekrana bakmamıştı.
 
 ## Komutlar
