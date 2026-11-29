@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
 import { useElementWidth, useOnScreen } from "../lib/viz-utils";
@@ -103,7 +103,7 @@ export function DataFlow({ sources, process, targets, speed = 1, paused = false,
   const doneRefs = useRef<(SVGRectElement | null)[][]>([]);
   const nodeRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const live = useRef({ speed, paused, hover: false });
-  live.current = { speed, paused, hover: hover !== null };
+  useLayoutEffect(() => { live.current = { speed, paused, hover: hover !== null }; });
 
   const sourceCount = sources.length;
   const targetCount = targets.length;

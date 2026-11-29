@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { clamp, seriesColor, useElementWidth, useOnScreen, useReducedMotionSafe } from "../lib/viz-utils";
 import { axisTarget, axisTicks, fullText, periodAnnouncement, rankAnnouncement, rowsAt, shortText, type RaceItem, type RaceKind, type RacePeriod } from "./race-bar-chart-format";
 import styles from "./race-bar-chart.module.css";
@@ -41,7 +41,7 @@ export function RaceBarChart({ periods, items, label, description, kind = "money
   const [cursor, setCursor] = useState<number | null>(null);
   const [announce, setAnnounce] = useState("");
   const clockRef = useRef(clock);
-  clockRef.current = clock;
+  useLayoutEffect(() => { clockRef.current = clock; });
   const started = useRef(false);
 
   // Görününce bir kez kendiliğinden başlar.

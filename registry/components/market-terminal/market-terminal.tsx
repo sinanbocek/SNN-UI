@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent, type WheelEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent, type WheelEvent } from "react";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
 import { Button } from "../button/button";
 import { miniLinePath, roundTo } from "../lib/chart-format";
@@ -13,6 +13,8 @@ import {
   type Candle, type MarketOrder, type OrderRequest, type OrderSide, type OrderType, type View,
 } from "./market-terminal-format";
 import styles from "./market-terminal.module.css";
+
+const NO_CANDLES: Candle[] = [];
 
 export type { Candle, MarketOrder, OrderRequest };
 
@@ -89,14 +91,14 @@ export function MarketTerminal({ instruments, periods, symbol, onSymbolChange, l
   const [period, setPeriod] = useState(periods[0]?.value ?? "");
   const periodInfo = periods.find(item => item.value === period) ?? periods[0];
   const intraday = !!periodInfo?.intraday;
-  const candles = instrument?.candles[period] ?? [];
+  const candles = useMemo(() => instrument?.candles[period] ?? NO_CANDLES, [instrument, period]);
   const total = candles.length;
   const [view, setView] = useState<View>(() => latestView(total, 80));
   const [cursor, setCursor] = useState<number | null>(null);
   const [averages, setAverages] = useState<number[]>([10]);
   const [announce, setAnnounce] = useState("");
   const viewRef = useRef(view);
-  viewRef.current = view;
+  useLayoutEffect(() => { viewRef.current = view; });
   const drag = useRef<{ id: number; x: number; from: number; last: number; time: number; velocity: number } | null>(null);
   const pointers = useRef(new Map<number, number>());
   const pinch = useRef<{ distance: number; count: number } | null>(null);
@@ -106,7 +108,10 @@ export function MarketTerminal({ instruments, periods, symbol, onSymbolChange, l
 
   const pick = (key: string) => { if (symbol === undefined) setInnerSymbol(key); onSymbolChange?.(key); };
   // Sembol ya da dönem değişince görünüm sona alınır.
-  useEffect(() => { setView(latestView(total, 80)); setCursor(null); following.current = true; }, [activeKey, period]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [prevKey, setPrevKey] = useState(activeKey);
+  const [prevPeriod, setPrevPeriod] = useState(period);
+  if (activeKey !== prevKey || period !== prevPeriod) { setPrevKey(activeKey); setPrevPeriod(period); setView(latestView(total, 80)); setCursor(null); }
+  useLayoutEffect(() => { following.current = true; }, [activeKey, period]);
   // Canlı akışta yeni mum gelirse son mumu izleyen görünüm kayar.
   const lastTotal = useRef(total);
   useEffect(() => {

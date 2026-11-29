@@ -45,8 +45,8 @@ export function RevenueExplorer({ months, title = "Gelir hareketi", initialLengt
   const [track, trackWidth] = useElementWidth<HTMLDivElement>();
   const drag = useRef<{ part: "start" | "end" | "window"; origin: number; from: MonthRange } | null>(null);
 
-  const safe = range.end < count ? range : rangeFor(0, count - 1, count);
-  const previous = previousRange(safe);
+  const safe = useMemo(() => range.end < count ? range : rangeFor(0, count - 1, count), [range, count]);
+  const previous = useMemo(() => previousRange(safe), [safe]);
   const summary = useMemo(() => summarize(months, safe), [months, safe]);
   const before = previous ? summarize(months, previous) : null;
   const length = safe.end - safe.start + 1;

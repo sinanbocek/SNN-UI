@@ -63,21 +63,24 @@ export function SpotlightGrid({ title, subtitle, features }: SpotlightGridProps)
   const [box, width] = useElementWidth<HTMLElement>();
   const gridRef = useRef<HTMLDivElement>(null);
   const seen = useInView(gridRef, { once: true, amount: .4 });
-  const [intro, setIntro] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [live, announce] = useAnnouncer();
   const closeButton = useRef<HTMLButtonElement>(null);
   const opener = useRef<string | null>(null);
+  const intro = seen && !reduced && !introDone;
   const columns = columnsFor(width);
   const feature = features.find(item => item.id === openId) ?? null;
 
-  useEffect(() => { if (!seen || reduced) return; setIntro(true); const timer = window.setTimeout(() => setIntro(false), 2600); return () => window.clearTimeout(timer); }, [seen, reduced]);
-  useEffect(() => { if (openId) closeButton.current?.focus(); }, [openId]);
-  const close = () => {
-    const id = openId;
-    setOpenId(null);
+  useEffect(() => { if (!seen || reduced) return; const timer = window.setTimeout(() => setIntroDone(true), 2600); return () => window.clearTimeout(timer); }, [seen, reduced]);
+  useEffect(() => {
+    if (openId) { closeButton.current?.focus(); return; }
+    // Panel kapanınca odak, paneli açan karta döner.
+    const id = opener.current;
+    opener.current = null;
     if (id) requestAnimationFrame(() => (box.current?.querySelector(`[data-feature="${id}"]`) as HTMLElement | null)?.focus());
-  };
+  }, [openId, box]);
+  const close = () => setOpenId(null);
 
   return <section ref={box} className={styles.root} aria-labelledby={`${uid}-title`} data-reduced={reduced || undefined} onKeyDown={event => { if (event.key === "Escape" && openId) { event.stopPropagation(); close(); } }}>
     <header className={styles.head}><h2 id={`${uid}-title`} className={styles.title}>{title}</h2>{subtitle && <p className={styles.subtitle}>{subtitle}</p>}</header>
