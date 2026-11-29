@@ -12,12 +12,12 @@
   position: relative;
   box-sizing: content-box;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-control);
   background: var(--surface);
   transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.field[data-focused] { border-color: var(--border-strong); }
+.field[data-focused] { border-color: var(--border-control-hover); }
 
 .backdrop,
 .textarea {
