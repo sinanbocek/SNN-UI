@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
 import { Avatar } from "../avatar/avatar";
@@ -69,11 +69,11 @@ export function BudgetVariance({ departments, periods, period, onPeriodChange, t
   const ticks = [0, .5, 1].filter(tick => tick <= maxRatio);
 
   // Dönem değişince yeni dönem ve toplam kibar canlı bölgede duyurulur.
-  const firstRun = useRef(true);
-  useEffect(() => {
-    if (firstRun.current) { firstRun.current = false; return; }
+  const [prevPeriod, setPrevPeriod] = useState(period);
+  if (period !== prevPeriod) {
+    setPrevPeriod(period);
     if (status === "ready" && resolved.length) setAnnounce(`${periods.find(item => item.value === period)?.label ?? ""}: ${varianceSentence(totalLabel, totalBudget, totalActual, tolerance)}`);
-  }, [period]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   const keys = resolved.map(row => row.key);
   const onKeyDown = (key: string) => (event: KeyboardEvent<HTMLButtonElement>) => {

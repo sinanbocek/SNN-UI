@@ -116,7 +116,11 @@ export function Sidebar({
   const uid = useId();
   const reduced = useReducedMotion();
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
-  const [narrow, setNarrow] = useState(false);
+  // Dar kip, ölçülen genişlikten türetilir (çerçevesizde pencere ölçüsünden); ayrı durum tutulmaz.
+  const [rootWidth, setRootWidth] = useState<number | null>(null);
+  const [mediaNarrow, setMediaNarrow] = useState(false);
+  const narrow = frameless ? mediaNarrow : rootWidth !== null && rootWidth < breakpoint;
+  const attachRoot = useCallback((node: HTMLDivElement | null) => { setRoot(node); if (node) setRootWidth(node.clientWidth); }, []);
   const [drawerState, setDrawerState] = useState(false);
   const drawerOpen = drawerOpenProp ?? drawerState;
   const setDrawerOpen = useCallback((next: boolean) => {
@@ -131,7 +135,8 @@ export function Sidebar({
   /** İmleç ya da odak menünün içinde mi; tutma bırakılınca daralıp daralmayacağına bakılır. */
   const inside = useRef({ pointer: false, focus: false });
   useEffect(() => () => window.clearTimeout(peekTimer.current), []);
-  useEffect(() => { if (!collapsed || !hoverExpand) setPeek(false); }, [collapsed, hoverExpand]);
+  // Şerit kipi bitince geçici açılma kapanır (render sırasında).
+  if (peek && (!collapsed || !hoverExpand)) setPeek(false);
   // Kısa bekleme: imleç şeridin üstünden geçip giderken menü açılıp kapanmaz. Tutulurken daralmaz.
   const schedulePeek = (next: boolean) => {
     window.clearTimeout(peekTimer.current);
@@ -139,7 +144,7 @@ export function Sidebar({
     peekTimer.current = window.setTimeout(() => setPeek(next), next ? 120 : 200);
   };
   const latestPeek = useRef(schedulePeek);
-  latestPeek.current = schedulePeek;
+  useLayoutEffect(() => { latestPeek.current = schedulePeek; });
   useEffect(() => {
     if (!holdExpanded && !inside.current.pointer && !inside.current.focus) latestPeek.current(false);
   }, [holdExpanded]);
@@ -150,35 +155,38 @@ export function Sidebar({
     return initial;
   });
   const [note, setNote] = useState("");
-  const firstRun = useRef(true);
 
   // Bloğun kendi genişliğini izler: çekmece kararı pencereye değil, bulunduğu kolona göre verilir. Çerçevesiz kipte blok menünün
   // kendisidir (her zaman dar), bu yüzden pencereye bakılır.
   useEffect(() => {
     if (!frameless) return;
     const media = window.matchMedia(`(max-width: ${breakpoint - .02}px)`);
-    const onChange = () => setNarrow(media.matches);
+    const onChange = () => setMediaNarrow(media.matches);
     onChange();
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, [frameless, breakpoint]);
   useEffect(() => {
     if (!root || frameless) return;
-    const observer = new ResizeObserver(([entry]) => { if (entry) setNarrow(entry.contentRect.width < breakpoint); });
+    const observer = new ResizeObserver(([entry]) => { if (entry) setRootWidth(entry.contentRect.width); });
     observer.observe(root);
     return () => observer.disconnect();
-  }, [root, breakpoint, frameless]);
-  // İlk çizimde ve her yeniden çizimde de ölçülür: gözlemci gelene kadar menü yanlış kipte yanıp sönmez.
-  useLayoutEffect(() => { if (root && !frameless) setNarrow(root.clientWidth < breakpoint); }, [root, frameless, breakpoint]);
-  // Geniş kipte çekmece olmaz; açık kalmışsa kapanır.
-  useEffect(() => { if (!narrow && drawerOpen) setDrawerOpen(false); }, [narrow, drawerOpen, setDrawerOpen]);
-
-  // Sayfa değişince ekran okuyucuya haber verilir (ilk çizimde değil).
-  const foundLabel = found?.item.label;
+  }, [root, frameless]);
+  // Geniş kipte çekmece olmaz; açık kalmışsa kapanır. Dahili durum render sırasında sıfırlanır, üst bileşen etkide haberdar edilir.
+  if (!narrow && drawerState) setDrawerState(false);
+  const wasOpenNarrow = useRef(false);
+  useLayoutEffect(() => { if (narrow) wasOpenNarrow.current = drawerOpen; });
   useEffect(() => {
-    if (firstRun.current) { firstRun.current = false; return; }
+    if (!narrow && (drawerOpen || wasOpenNarrow.current)) { wasOpenNarrow.current = false; onDrawerOpenChange?.(false); }
+  }, [narrow, drawerOpen, onDrawerOpenChange]);
+
+  // Sayfa değişince ekran okuyucuya haber verilir (ilk çizimde değil; önceki değer render sırasında saklanır).
+  const foundLabel = found?.item.label;
+  const [prevNav, setPrevNav] = useState({ activeId, foundLabel });
+  if (prevNav.activeId !== activeId || prevNav.foundLabel !== foundLabel) {
+    setPrevNav({ activeId, foundLabel });
     if (foundLabel) setNote(`${foundLabel} bölümü açıldı`);
-  }, [activeId, foundLabel]);
+  }
 
   const setCollapsed = useCallback((next: boolean) => {
     if (collapsedProp === undefined) setCollapsedState(next);
@@ -187,7 +195,7 @@ export function Sidebar({
 
   // Ctrl+B menüyü katlar/açar; yazı alanında, menüde ya da pencerede odak varsa çalışmaz.
   const latest = useRef({ collapsed, narrow, setCollapsed });
-  latest.current = { collapsed, narrow, setCollapsed };
+  useLayoutEffect(() => { latest.current = { collapsed, narrow, setCollapsed }; });
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.code !== "KeyB" || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || latest.current.narrow) return;
@@ -360,7 +368,7 @@ export function Sidebar({
     : [{ label: sections[0]?.title ?? header.name }];
 
   return (
-    <div ref={setRoot} className={[styles.root, className].filter(Boolean).join(" ")} data-narrow={narrow ? "true" : undefined} data-frameless={frameless || undefined}>
+    <div ref={attachRoot} className={[styles.root, className].filter(Boolean).join(" ")} data-narrow={narrow ? "true" : undefined} data-frameless={frameless || undefined}>
       <div className={styles.status} role="status" aria-live="polite">{note}</div>
       {!narrow && (
         // Yuva yerleşimde yer tutar (şerit ya da açık); geçici açılan menü yuvadan taşar ve içeriğin üstüne çizilir.

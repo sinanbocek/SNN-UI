@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
 import { Breadcrumb, type BreadcrumbItem } from "../breadcrumb/breadcrumb";
@@ -38,7 +38,9 @@ export interface ProductDetailProps {
 function Gallery({ photos, name, finishKey }: { photos: DetailPhoto[]; name: string; finishKey: string }) {
   const reduced = useReducedMotionSafe();
   const [index, setIndex] = useState(0);
-  useEffect(() => setIndex(0), [finishKey]);
+  // Kaplama değişince galeri ilk fotoğrafa döner.
+  const [prevFinishKey, setPrevFinishKey] = useState(finishKey);
+  if (finishKey !== prevFinishKey) { setPrevFinishKey(finishKey); setIndex(0); }
   const safe = Math.min(index, Math.max(0, photos.length - 1));
   const slide = (at: number) => { const photo = photos[at]!; return <FramedPhoto src={photo.src} alt={photo.alt} ratio="1 / 1" position={photo.position} tone={photo.tone} eager={!at} className={styles.photo} />; };
   return <div className={styles.gallery}>

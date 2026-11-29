@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
 import { clamp, useElementWidth, useOnScreen, useReducedMotionSafe } from "../lib/viz-utils";
 import { anomalyAnnouncement, clockText, domainFor, nearestIndex, readingText, smoothPath, tickText, timeTicks, valueText, windowReadings, type StreamKind, type StreamReading } from "./realtime-stream-format";
@@ -48,13 +48,13 @@ export function RealtimeStream({ readings, label, description, kind = "number", 
   const targetOf = (end: number): [number, number] => domainFor(windowReadings(readings, end, windowMs), min, max);
   const [view, setView] = useState<View>(() => { const [low, high] = targetOf(targetEnd); return { end: targetEnd, low, high }; });
   const viewRef = useRef(view);
-  viewRef.current = view;
-  const heldEnd = useRef<number | null>(null);
+  useLayoutEffect(() => { viewRef.current = view; });
+  const [heldEnd, setHeldEnd] = useState<number | null>(null);
 
   // Dondurunca görünüm o anki konumda kalır; bırakınca canlıya yumuşakça döner.
-  if (frozen && heldEnd.current === null) heldEnd.current = view.end;
-  if (!frozen && heldEnd.current !== null) heldEnd.current = null;
-  const goalEnd = heldEnd.current ?? targetEnd;
+  if (frozen && heldEnd === null) setHeldEnd(view.end);
+  if (!frozen && heldEnd !== null) setHeldEnd(null);
+  const goalEnd = heldEnd ?? targetEnd;
 
   // Çizim döngüsü: pencere sonu ve eksen aralığı hedefe üstel yaklaşır. Yerleşince durur; yeni okuma gelince yeniden başlar.
   useEffect(() => {

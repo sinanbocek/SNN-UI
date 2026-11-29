@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
@@ -97,7 +97,9 @@ export function WeekCalendar({
   const [compact, setCompact] = useState(false);
   const [allDayOpen, setAllDayOpen] = useState(false);
 
-  useEffect(() => { setItems(events); }, [events]);
+  // Dışarıdan gelen etkinlik listesi değişince yerel kopya yenilenir.
+  const [prevEvents, setPrevEvents] = useState(events);
+  if (events !== prevEvents) { setPrevEvents(events); setItems(events); }
 
   const startMin = clamp(startHour, 0, 23) * 60;
   const endMin = clamp(endHour, startHour + 1, 24) * 60;
@@ -234,7 +236,7 @@ export function WeekCalendar({
   }
 
   const previewRef = useRef<Preview | null>(null);
-  previewRef.current = preview;
+  useLayoutEffect(() => { previewRef.current = preview; });
   const { bind } = usePointerDrag<DragItem>({
     scrollContainers: () => [scrollRef.current],
     onStart: update,

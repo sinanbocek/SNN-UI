@@ -22,7 +22,9 @@ export function Placeholder({ tone = 0, label, ratio = "4 / 5", className, child
 export function FramedPhoto({ src, alt, ratio = "4 / 5", position, tone, initial, eager, className, onClick }: { src?: string | undefined; alt: string; ratio?: string | undefined; position?: string | undefined; tone?: number | undefined; initial?: string | undefined; eager?: boolean | undefined; className?: string | undefined; onClick?: (() => void) | undefined }) {
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const image = useRef<HTMLImageElement | null>(null);
-  useEffect(() => { setState("loading"); }, [src]);
+  // Adres değişince yükleme durumu baştan başlar.
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (src !== prevSrc) { setPrevSrc(src); setState("loading"); }
   useEffect(() => { if (image.current?.complete && image.current.naturalWidth > 0) setState("ready"); }, [src]);
   if (!src || state === "failed") return <Placeholder tone={tone} label={alt} ratio={ratio} className={className} initial={initial} />;
   return <div className={[styles.photo, className].filter(Boolean).join(" ")} data-state={state} style={{ aspectRatio: ratio }} onClick={onClick}>

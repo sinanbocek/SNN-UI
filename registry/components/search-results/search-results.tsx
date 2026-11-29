@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { collate, date, text } from "@snn/abacus-core";
@@ -60,6 +60,7 @@ export interface SearchResultsProps {
 }
 
 type Size = "wide" | "medium" | "narrow";
+const sizeOf = (width: number, narrow: number, medium: number): Size => (width < narrow ? "narrow" : width < medium ? "medium" : "wide");
 type Sort = "relevance" | "newest" | "alpha";
 
 const kindLabel: Record<SearchResultKind, string> = { document: "Belgeler", person: "Kişiler", file: "Dosyalar" };
@@ -151,21 +152,27 @@ export function SearchResults({
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [filterSheet, setFilterSheet] = useState(false);
   const [previewSheet, setPreviewSheet] = useState(false);
-  const [note, setNote] = useState("");
 
   // Bloğun kendi genişliğini ölçer; hem gözlemciyle hem her çizimde (gözlemci gelene kadar yanlış kipte yanıp sönmesin).
-  const measure = (node: HTMLElement) => {
-    const width = node.clientWidth;
-    setSize(width < narrowBreakpoint ? "narrow" : width < mediumBreakpoint ? "medium" : "wide");
-  };
+  const measure = (node: HTMLElement) => setSize(sizeOf(node.clientWidth, narrowBreakpoint, mediumBreakpoint));
+  // Bağlanırken ve kırılma noktası değişince hemen ölçülür (gözlemci gelene kadar yanlış kipte yanıp sönmesin).
+  const attachRoot = useCallback((node: HTMLElement | null) => {
+    setRoot(node);
+    if (node) setSize(sizeOf(node.clientWidth, narrowBreakpoint, mediumBreakpoint));
+  }, [narrowBreakpoint, mediumBreakpoint]);
   useEffect(() => {
     if (!root) return;
     const observer = new ResizeObserver(() => measure(root));
     observer.observe(root);
     return () => observer.disconnect();
   }, [root, narrowBreakpoint, mediumBreakpoint]); // eslint-disable-line react-hooks/exhaustive-deps
-  useLayoutEffect(() => { if (root) measure(root); });
-  useEffect(() => { if (size === "wide") { setFilterSheet(false); setPreviewSheet(false); } if (size !== "narrow") setFilterSheet(false); }, [size]);
+  // Kip değişince sığmayan çekmeceler kapanır.
+  const [prevSize, setPrevSize] = useState(size);
+  if (size !== prevSize) {
+    setPrevSize(size);
+    if (size === "wide") { setFilterSheet(false); setPreviewSheet(false); }
+    if (size !== "narrow") setFilterSheet(false);
+  }
 
   const key = text.searchKey(query.trim());
   const teams = useMemo(() => collate.sortBy(Array.from(new Set(results.map(result => result.team).filter((team): team is string => !!team))), team => team), [results]);
@@ -198,7 +205,7 @@ export function SearchResults({
   const activeCount = kindFilter.length + teamFilter.length + (rangeActive ? 1 : 0);
 
   // Sonuç sayısı ve yükleme durumu nazikçe duyurulur.
-  useEffect(() => { setNote(loading ? "Sonuçlar yükleniyor" : error ? "Arama şu an yapılamıyor." : key || activeCount ? `${filtered.length} sonuç bulundu` : ""); }, [loading, error, filtered.length, key, activeCount]);
+  const note = loading ? "Sonuçlar yükleniyor" : error ? "Arama şu an yapılamıyor." : key || activeCount ? `${filtered.length} sonuç bulundu` : "";
 
   const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter(item => item !== value) : [...list, value]);
   const clearFilters = () => { setKindFilter([]); setTeamFilter([]); setRange(null); setPage(1); };
@@ -313,7 +320,7 @@ export function SearchResults({
   const listId = `${uid}-results`;
 
   return (
-    <section ref={setRoot} className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} aria-label="Arama sonuçları" aria-busy={loading || undefined}>
+    <section ref={attachRoot} className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} aria-label="Arama sonuçları" aria-busy={loading || undefined}>
       <div className={styles.status} role="status" aria-live="polite">{note}</div>
 
       <div className={styles.searchBar} ref={searchWrap} onBlur={event => { if (!searchWrap.current?.contains(event.relatedTarget as Node | null)) { setMenuOpen(false); setMenuIndex(-1); } }}>

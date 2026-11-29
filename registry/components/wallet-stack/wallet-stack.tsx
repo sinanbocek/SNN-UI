@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
 import { Button } from "../button/button";
@@ -77,7 +77,8 @@ export function WalletStack({ title = "Kartlarım", cards: all, onFrontChange }:
     const rect = event.currentTarget.getBoundingClientRect();
     tiltX.set(((event.clientX - rect.left) / rect.width) * 2 - 1); tiltY.set(((event.clientY - rect.top) / rect.height) * 2 - 1);
   };
-  useEffect(() => { if (cards.length && front > cards.length - 1) setFront(cards.length - 1); }, [cards.length, front]);
+  // Kart sayısı azalınca öndeki kart son karta çekilir.
+  if (cards.length && front > cards.length - 1) setFront(cards.length - 1);
 
   if (!cards.length) return null;
   return <section className={styles.root} aria-label={title} data-open={open ? "" : undefined} data-reduced={reduced || undefined}>

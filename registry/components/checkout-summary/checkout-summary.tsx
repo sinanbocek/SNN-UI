@@ -38,11 +38,11 @@ export function CheckoutSummary({ item, discounts = [], taxRate = null, onApplyC
   const [coupon, setCoupon] = useState<PromoCode | null>(null);
   const [couponState, setCouponState] = useState<"idle" | "checking" | "invalid" | "error">("idle");
   const [pay, setPay] = useState<"idle" | "busy" | "done" | "error">("idle");
-  const [refocus, setRefocus] = useState(false);
+  const refocus = useRef(false);
   const summary = useMemo(() => summarize(toMinor(item.price), discounts, coupon, taxRate), [item.price, discounts, coupon, taxRate]);
   const problem = couponState === "invalid" || couponState === "error";
 
-  useEffect(() => { if (refocus && !coupon) { input.current?.focus(); setRefocus(false); } }, [refocus, coupon]);
+  useEffect(() => { if (refocus.current && !coupon) { input.current?.focus(); refocus.current = false; } }, [coupon]);
 
   const apply = async (event: FormEvent) => {
     event.preventDefault();
@@ -82,7 +82,7 @@ export function CheckoutSummary({ item, discounts = [], taxRate = null, onApplyC
       <AnimatePresence mode="wait" initial={false}>
         {coupon ? <motion.p key="chip" className={styles.chip} initial={reduced ? false : { opacity: 0, scale: .92, filter: "blur(3px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} exit={{ opacity: 0 }} transition={swap}>
           <span>{coupon.code}</span>
-          <button type="button" aria-label={removeCodeLabel(coupon.code)} onClick={() => { setCoupon(null); setRefocus(true); }}>✕</button>
+          <button type="button" aria-label={removeCodeLabel(coupon.code)} onClick={() => { setCoupon(null); refocus.current = true; }}>✕</button>
         </motion.p>
           : <motion.div key="field" ref={field} initial={false} exit={{ opacity: 0 }} transition={swap}>
             <label htmlFor={`${uid}-code`} className={srOnly}>Kupon kodu</label>

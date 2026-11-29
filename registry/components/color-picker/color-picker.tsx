@@ -249,7 +249,7 @@ export function ColorPicker({
     document.addEventListener("pointerdown", listener, true);
     document.addEventListener("keydown", listener);
     return () => { document.removeEventListener("pointerdown", listener, true); document.removeEventListener("keydown", listener); };
-  }, [open]);
+  }, [open, dismiss]);
 
   // Doygunluk ve parlaklık alanı.
   const areaX = useFollow(hsva.s, reduced, active === "area"), areaY = useFollow(1 - hsva.v, reduced, active === "area");

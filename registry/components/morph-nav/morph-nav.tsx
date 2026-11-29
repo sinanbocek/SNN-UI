@@ -50,7 +50,7 @@ type Mode = { kind: "none" } | { kind: "panel"; id: string } | { kind: "search" 
 function Pane({ pane, onHeight, children }: { pane: string; onHeight: (height: number) => void; children: ReactNode }) {
   const node = useRef<HTMLDivElement>(null);
   const report = useRef(onHeight);
-  report.current = onHeight;
+  useLayoutEffect(() => { report.current = onHeight; });
   useLayoutEffect(() => {
     const element = node.current;
     if (!element) return;
@@ -131,11 +131,12 @@ export function MorphNav({
     }
     return out;
   }, [query, searchEntries]);
-  useEffect(() => { setActive(0); }, [query]);
-  useEffect(() => {
-    if (mode.kind !== "search") return;
-    setAnnouncement(results.length ? `${money.fmtDecimalGrouped(results.length, 0)} sonuç` : noResultsLabel);
-  }, [results.length, mode.kind, noResultsLabel]);
+  // Sorgu değişince seçili sıra başa döner; arama açıkken sonuç sayısı duyurulur (render sırasında, önceki değeri saklayarak).
+  const [prevQuery, setPrevQuery] = useState(query);
+  if (query !== prevQuery) { setPrevQuery(query); setActive(0); }
+  const searching = mode.kind === "search";
+  const announceText = searching ? (results.length ? `${money.fmtDecimalGrouped(results.length, 0)} sonuç` : noResultsLabel) : null;
+  if (announceText !== null && announceText !== announcement) setAnnouncement(announceText);
 
   const follow = (href: string, event?: MouseEvent) => {
     if (onNavigate) { event?.preventDefault(); onNavigate(href); }

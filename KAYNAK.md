@@ -459,3 +459,13 @@ Proje 51 parça kurdu; iki konu bildirdi.
 **oxlint uyarıları.** Effect içinde senkron setState olanlar çizim sırasında türetildi: `roles-permissions` (dışarıdan gelen değerler), `team-directory` (kopyala düğmesi), `login-split` (dışarıdan gelen hata), `lib/password-generator-ui` (kopyala düğmesi), `liquid-tab-bar` (görünen etiket), `orbit-menu` (devre dışı kalınca kapanma). `orbit-menu` artık `onOpenChange`'i işleyici içinde değil, durum değiştikten sonra bir effect'te bildirir; her açılış ve kapanış yine bir kez bildirilir. `orbit-menu`'deki `angleOf` düz fonksiyon oldu. `action-morph` ref'i çizim sırasında değil effect'te günceller. `roles-permissions`'taki iki üçlü ifade `if/else` oldu.
 
 **Kalan uyarı: `only-export-components` (18 satır).** Bilerek dokunulmadı (sahip kararı, 2026-11-26). Uyarı yalnız geliştirmede anlık yenilemeyi etkiler: dosya kaydedilince sayfa yerinde güncellenmek yerine baştan yüklenir. Canlıya etkisi yoktur. Sabitleri ve yardımcıları (`useToastStack`, `defaultPasswordStrengthMessages`, `userStatuses`, `DEFAULT_PROVIDERS`, `calendar`'ın tarih yardımcıları) ayrı dosyaya taşımak, bunları eski yerinden içe aktaran projeleri kırardı. Yorum satırıyla susturmak da olmaz: kural adı her projede yoktur ve "kural bulunamadı" hatası verir (TB-002).
+
+## Katalog genelinde oxlint temizliği (2026-11-29)
+
+Furkan-Ambalaj-Teklif bildiriminin devamı. Katalogda kalan 69 uyarı 31 dosyada giderildi; kurallar `react/set-state-in-effect`, `react/refs`, `react/preserve-manual-memoization`. Ayrıca `color-picker`'daki tek `react-hooks/exhaustive-deps` uyarısı (kararlı geri çağırma bağımlılığa eklendi).
+
+Kullanılan kalıplar: prop değişince sıfırlanan durum çizim sırasında "önceki değer" ile; türetilebilen durum kaldırıldı; çizim sırasında ref yazımı `useLayoutEffect`'e taşındı; ekranda görünen ref değerleri duruma çevrildi. Dışa açılan adlar, prop'lar ve tipler değişmedi.
+
+Davranışta bilinen küçük farklar: `orbit-menu` ile aynı yolla `sidebar` geniş kipte çekmeceyi kapatırken üst bileşeni effect'te bir kez haberdar eder (eskiden açık kaldıkça her çizimde). `spotlight-grid` tanıtım hareketini her yerleşimde bir kez oynatır; "hareketi azalt" kapatılıp açılınca yeniden oynamaz.
+
+`only-export-components` (bileşen dosyası bileşen dışı ad da dışa açıyor) uyarılarına yine dokunulmadı; gerekçe yukarıdaki 2026-11-26 bölümünde.

@@ -64,8 +64,8 @@ export function ImageViewer({ images, index, onIndexChange, onClose, getOrigin, 
   const [zoom, setZoomState] = useState(1);
   const [closing, setClosing] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const direction = useRef(1);
-  const first = useRef(true);
+  const [direction, setDirection] = useState(1);
+  const [first, setFirst] = useState(true);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ distance: number; zoom: number } | null>(null);
   const panX = useMotionValue(0), panY = useMotionValue(0), scale = useMotionValue(1), pull = useMotionValue(0);
@@ -93,8 +93,8 @@ export function ImageViewer({ images, index, onIndexChange, onClose, getOrigin, 
     if (index === null) return;
     const target = Math.min(images.length - 1, Math.max(0, next));
     if (target === index) return;
-    direction.current = target > index ? 1 : -1;
-    first.current = false;
+    setDirection(target > index ? 1 : -1);
+    setFirst(false);
     onIndexChange(target);
   }, [images.length, index, onIndexChange]);
 
@@ -104,8 +104,12 @@ export function ImageViewer({ images, index, onIndexChange, onClose, getOrigin, 
     setClosing(true);
   }, [closing, index, onClose, origin, reduced]);
 
-  useEffect(() => { setZoomState(1); scale.set(1); panX.set(0); panY.set(0); pull.set(0); }, [index, scale, panX, panY, pull]);
-  useEffect(() => { if (!open) { first.current = true; setClosing(false); } }, [open]);
+  // Görsel değişince yakınlaştırma sıfırlanır; kapanınca ilk açılış durumu geri gelir (render sırasında, önceki değeri saklayarak).
+  const [prevIndex, setPrevIndex] = useState(index);
+  if (index !== prevIndex) { setPrevIndex(index); setZoomState(1); }
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) { setPrevOpen(open); if (!open) { setFirst(true); setClosing(false); } }
+  useEffect(() => { scale.set(1); panX.set(0); panY.set(0); pull.set(0); }, [index, scale, panX, panY, pull]);
   // Kapanış uçuşu bir nedenle bitmezse (sekme arka planda, hedef görünmüyor) görüntüleyici yine de kapanır.
   useEffect(() => {
     if (!closing || index === null) return;
@@ -158,8 +162,8 @@ export function ImageViewer({ images, index, onIndexChange, onClose, getOrigin, 
 
   const placed = fit ? { left: fit.left, top: fit.top, width: fit.width, height: fit.height } : null;
   const target = closing && origin ? { left: origin.left, top: origin.top, width: origin.width, height: origin.height, opacity: 1, x: 0 } : placed ? { ...placed, opacity: 1, x: 0 } : undefined;
-  const startFrom = first.current && !reduced && origin ? { left: origin.left, top: origin.top, width: origin.width, height: origin.height, opacity: 1, x: 0 } : { opacity: 0, x: reduced ? 0 : 40 * direction.current };
-  const frameTransition = reduced ? { duration: 0 } : first.current || closing ? motionTokens.spring.morph : { duration: motionTokens.duration.standard };
+  const startFrom = first &&!reduced && origin ? { left: origin.left, top: origin.top, width: origin.width, height: origin.height, opacity: 1, x: 0 } : { opacity: 0, x: reduced ? 0 : 40 * direction };
+  const frameTransition = reduced ? { duration: 0 } : first || closing ? motionTokens.spring.morph : { duration: motionTokens.duration.standard };
 
   return <DialogPrimitive.Root open={open} onOpenChange={next => { if (!next) close(); }}>
     <AnimatePresence>
@@ -172,11 +176,11 @@ export function ImageViewer({ images, index, onIndexChange, onClose, getOrigin, 
             <DialogPrimitive.Title className={srOnly}>{label}</DialogPrimitive.Title>
             <div ref={area} className={styles.area} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
               onDoubleClick={event => { const rect = event.currentTarget.getBoundingClientRect(); setZoom(zoom > 1 ? 1 : 2.5, { x: event.clientX - rect.left - rect.width / 2, y: event.clientY - rect.top - rect.height / 2 }); }}>
-              <AnimatePresence mode="popLayout" initial={false} custom={direction.current}>
+              <AnimatePresence mode="popLayout" initial={false} custom={direction}>
                 {target && <motion.div key={current.id} className={styles.frame} role="group" aria-roledescription="slayt" aria-label={`${current.title ?? current.alt}, ${counterText(index!, images.length)}`}
-                  style={{ y: pull, touchAction: "none" }} variants={slide} custom={direction.current}
+                  style={{ y: pull, touchAction: "none" }} variants={slide} custom={direction}
                   initial={startFrom} animate={target} exit="out" transition={frameTransition}
-                  onAnimationComplete={() => { if (closing) { onClose(index!); } else { first.current = false; } }}
+                  onAnimationComplete={() => { if (closing) { onClose(index!); } else { setFirst(false); } }}
                   onPan={(_, info) => { if (zoom > 1 || pointers.current.size > 1) return; if (Math.abs(info.offset.y) > Math.abs(info.offset.x) * 1.2 && info.offset.y > 0) pull.set(info.offset.y * .6); }}
                   onPanEnd={(_, info) => {
                     if (zoom > 1 || pointers.current.size > 1) return;

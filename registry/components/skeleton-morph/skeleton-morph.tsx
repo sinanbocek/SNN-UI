@@ -89,6 +89,12 @@ export function MorphBlock({ shape = "rect", width, height, lines = 3, radius, c
   const [ghost, setGhost] = useState<{ width: number; height: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const previous = useRef(loading);
+  // Yükleniyora dönüş anında içerik kapanır (çizim sırasında; efekt içinde değil).
+  const [prevLoading, setPrevLoading] = useState(loading);
+  if (loading !== prevLoading) {
+    setPrevLoading(loading);
+    if (loading) { setShown(false); setGhost(null); }
+  }
 
   // Yükleniyora dönüş anında olur; bitişte belge sırasına göre kademeli açılır.
   useLayoutEffect(() => {
@@ -96,7 +102,7 @@ export function MorphBlock({ shape = "rect", width, height, lines = 3, radius, c
     if (previous.current === loading) return;
     previous.current = loading;
     clearTimeout(timer.current);
-    if (loading) { setShown(false); setGhost(null); return; }
+    if (loading) return;
     const node = element.current;
     const blocks = Array.from(context?.root.current?.querySelectorAll("[data-morph-block]") ?? []);
     const order = node ? Math.max(0, blocks.indexOf(node)) : 0;

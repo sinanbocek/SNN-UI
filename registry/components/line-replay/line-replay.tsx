@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { Button } from "../button/button";
 import { smoothLine } from "../lib/chart-format";
 import { clamp, useElementWidth, useOnScreen, useReducedMotionSafe } from "../lib/viz-utils";
@@ -48,7 +48,7 @@ export function LineReplay({ points, comparison, events = [], title = "Gün tekr
   const [announce, setAnnounce] = useState("");
   const [current, setCurrent] = useState<number | null>(null);
   const cursorRef = useRef(cursor);
-  cursorRef.current = cursor;
+  useLayoutEffect(() => { cursorRef.current = cursor; });
   const passed = useRef(new Set<number>());
   const started = useRef(false);
 

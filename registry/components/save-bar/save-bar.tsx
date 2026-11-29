@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import styles from "./save-bar.module.css";
@@ -36,19 +36,26 @@ export function SaveBar({
   errorMessage = "Kaydedilemedi. Değişiklikleriniz duruyor.", formatCount = defaultFormatCount, className,
 }: SaveBarProps) {
   const reduced = useReducedMotion();
-  const [showSaved, setShowSaved] = useState(false);
+  const [expired, setExpired] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
-  // "Kaydedildi" kısa süre görünüp kapanır.
+  // "Kaydedildi" kısa süre görünüp kapanır; durum ya da süre değişince sayaç baştan başlar.
+  const savedKey = `${status}:${savedDuration}`;
+  const [prevSavedKey, setPrevSavedKey] = useState(savedKey);
+  if (savedKey !== prevSavedKey) { setPrevSavedKey(savedKey); setExpired(false); }
+  const showSaved = status === "saved" && !expired;
   useEffect(() => {
-    if (status !== "saved") { setShowSaved(false); return; }
-    setShowSaved(true);
-    const timer = setTimeout(() => setShowSaved(false), savedDuration);
+    if (status !== "saved") return;
+    const timer = setTimeout(() => setExpired(true), savedDuration);
     return () => clearTimeout(timer);
   }, [status, savedDuration]);
 
   // Yeni değişiklik gelince eski "geri alındı" duyurusu silinir.
-  useEffect(() => { if (changeCount > 0) setNote(null); }, [changeCount]);
+  const [prevChangeCount, setPrevChangeCount] = useState(changeCount);
+  if (changeCount !== prevChangeCount) {
+    setPrevChangeCount(changeCount);
+    if (changeCount > 0) setNote(null);
+  }
 
   const saving = status === "saving";
   const hasChanges = changeCount > 0;
@@ -57,7 +64,7 @@ export function SaveBar({
 
   // Son render'ın değerlerini tutar; kısayol dinleyicisi her değişimde yeniden bağlanmaz.
   const latest = useRef({ canSave, onSave });
-  latest.current = { canSave, onSave };
+  useLayoutEffect(() => { latest.current = { canSave, onSave }; });
   useEffect(() => {
     if (!shortcut) return;
     const onKeyDown = (event: KeyboardEvent) => {

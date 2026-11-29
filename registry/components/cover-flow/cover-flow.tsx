@@ -60,7 +60,9 @@ export function CoverFlow({ label, items, defaultIndex = 0, renderDetail, onChan
   const [box, width] = useElementWidth<HTMLDivElement>();
   const [active, setActive] = useState(Math.min(defaultIndex, items.length - 1));
   const position = useMotionValue(active);
-  const direction = useRef(1);
+  const [direction, setDirection] = useState(1);
+  const [prevActive, setPrevActive] = useState(active);
+  if (active !== prevActive) { setPrevActive(active); setDirection(active > prevActive ? 1 : -1); }
   const drag = useRef<{ id: number; startX: number; startPosition: number; lastX: number; lastT: number; velocity: number } | null>(null);
   const [live, announce] = useAnnouncer();
   const cardWidth = Math.min(300, Math.max(160, width * .45));
@@ -68,7 +70,6 @@ export function CoverFlow({ label, items, defaultIndex = 0, renderDetail, onChan
   const commit = useCallback((index: number) => {
     setActive(previous => {
       if (previous === index) return previous;
-      direction.current = index > previous ? 1 : -1;
       onChange?.(items[index]!, index);
       announce(liveText(index, items.length, items[index]!.title));
       return index;
@@ -140,7 +141,7 @@ export function CoverFlow({ label, items, defaultIndex = 0, renderDetail, onChan
     {items.length > 2 && <div className={styles.ticks}>{items.map((entry, index) => <button key={entry.id} type="button" tabIndex={-1} className={styles.tick} aria-label={tickLabel(entry.title)} aria-current={index === active || undefined} onClick={() => goTo(index)} />)}</div>}
     <div className={styles.caption}>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={item.id} className={styles.captionBody} initial={reduced ? false : { opacity: 0, y: 10 * direction.current }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.standard] }}>
+        <motion.div key={item.id} className={styles.captionBody} initial={reduced ? false : { opacity: 0, y: 10 * direction }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.standard] }}>
           {item.kicker && <p className={styles.kicker}>{item.kicker}</p>}
           <h3 className={styles.title}>{item.title}</h3>
           {item.subtitle && <p className={styles.subtitle}>{item.subtitle}</p>}

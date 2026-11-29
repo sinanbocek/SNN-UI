@@ -78,7 +78,9 @@ export function ProjectBoard({ name, tasks, people = [], currentUserId, stages =
   const [errors, setErrors] = useState<Record<string, { taskId: string; to: string }>>({});
   const [note, setNote] = useState("");
 
-  useEffect(() => { setItems(tasks); }, [tasks]);
+  // Dışarıdan gelen görev listesi değişince yerel kopya yenilenir.
+  const [prevTasks, setPrevTasks] = useState(tasks);
+  if (tasks !== prevTasks) { setPrevTasks(tasks); setItems(tasks); }
 
   const lastStage = stages[stages.length - 1]?.id;
   const total = items.length;

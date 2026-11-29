@@ -40,14 +40,14 @@ export function TestimonialStage({ title, people, onSelect, loading = false }: T
   const uid = useId();
   const [box, width] = useElementWidth<HTMLElement>();
   const [index, setIndex] = useState(0);
-  const direction = useRef(1);
+  const [direction, setDirection] = useState(1);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const [live, announce] = useAnnouncer();
   const person = people[Math.min(index, people.length - 1)];
 
   const choose = (next: number, focus = false) => {
     if (next === index) return;
-    direction.current = directionOf(index, next);
+    setDirection(directionOf(index, next));
     setIndex(next);
     onSelect?.(people[next]!, next);
     announce(liveText(people[next]!.name));
@@ -70,8 +70,8 @@ export function TestimonialStage({ title, people, onSelect, loading = false }: T
       {at === index && <motion.i layoutId={`${uid}-underline`} className={styles.underline} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy} />}
     </button>)}</div>}
     <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${person.id}`} className={styles.stage}>
-      <AnimatePresence mode="wait" initial={false} custom={direction.current}>
-        <motion.div key={person.id} className={styles.slide} initial={slide(direction.current)} animate={{ opacity: 1, x: 0 }} exit={slide(-direction.current)} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.standard] }}>
+      <AnimatePresence mode="wait" initial={false} custom={direction}>
+        <motion.div key={person.id} className={styles.slide} initial={slide(direction)} animate={{ opacity: 1, x: 0 }} exit={slide(-direction)} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.standard] }}>
           <Portrait person={person} />
           <figure className={styles.quote}>
             <blockquote>{person.quote}</blockquote>
