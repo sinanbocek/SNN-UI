@@ -27,6 +27,11 @@ test("dedektör eşik altındaki gri yazıyı yakalar", () => {
   assert.ok(contrastRatio(resolveColor(tokens, "text-muted"), resolveColor(tokens, "surface")) < AA_TEXT);
 });
 
+// Giriş kutusu, seçim kutusu, onay kutusu gibi denetimlerin sınırı WCAG 1.4.11 gereği ≥ 3:1 (Premium Arayüz Rehberi 5.4).
+// --border ve --border-strong süs çizgisidir (kart, ayraç); denetim sınırı --border-control kullanır.
+const NON_TEXT = 3;
+const CONTROL_BORDERS = ["border-control", "border-control-hover"];
+
 for (const [theme, tokens] of [
   ["açık", readTokens(css, ":root")],
   ["koyu", { ...readTokens(css, ":root"), ...readTokens(css, ':root[data-theme="dark"]') }],
@@ -42,4 +47,43 @@ for (const [theme, tokens] of [
     }
     assert.deepEqual(problems, []);
   });
+
+  test(`${theme} temada denetim sınırı her yüzeyde ≥ 3:1`, () => {
+    const problems = [];
+    for (const fg of CONTROL_BORDERS) for (const bg of SURFACES) {
+      const a = resolveColor(tokens, fg);
+      const b = resolveColor(tokens, bg);
+      assert.ok(a && b, `--${fg} ya da --${bg} çözülemedi`);
+      const ratio = contrastRatio(a, b);
+      if (ratio < NON_TEXT) problems.push(`--${fg} / --${bg}: ${ratio.toFixed(2)}:1`);
+    }
+    assert.deepEqual(problems, []);
+  });
 }
+
+test("denetim bileşenleri sınırını süs çizgisinden değil --border-control'den alır", () => {
+  // Her satır: dosya, sınırı çizen seçici. Seçicinin bildirimi var(--border) ya da var(--border-strong) içermemeli.
+  const controls = [
+    ["input/input.module.css", ".input {"],
+    ["textarea/textarea.module.css", ".control {"],
+    ["select/select.module.css", ".trigger {"],
+    ["checkbox/checkbox.module.css", ".visual {"],
+    ["radio-group/radio-group.module.css", ".mark {"],
+    ["search-field/search-field.module.css", ".shell {"],
+    ["combobox/combobox.module.css", ".control {"],
+    ["number-field/number-field.module.css", ".control {"],
+    ["number-input/number-input.module.css", ".control {"],
+    ["money-input/money-input.module.css", ".control {"],
+    ["date-picker/date-picker.module.css", ".trigger {"],
+    ["otp-input/otp-input.module.css", ".input {"],
+    ["mention-input/mention-input.module.css", ".field {"],
+  ];
+  const problems = controls.flatMap(([file, selector]) => {
+    const source = readFileSync(path.join(root, "registry/components", file), "utf8");
+    const start = source.indexOf(`\n${selector}`);
+    if (start < 0) return [`${file}: ${selector} bulunamadı`];
+    const rule = source.slice(start, source.indexOf("}", start));
+    return /var\(--border(-strong)?\)/.test(rule) ? [`${file} ${selector}`] : [];
+  });
+  assert.deepEqual(problems, []);
+});

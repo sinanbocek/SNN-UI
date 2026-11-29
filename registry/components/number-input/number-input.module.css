@@ -1,7 +1,7 @@
 .field { display: grid; gap: var(--space-2); min-width: 0; }
 .label { color: var(--foreground); font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); }
 /* Çerçeve kutunun kendisidir; adım düğmeleri içinde durur. Odak yalnız çerçeve rengiyle yanıt verir (input ile aynı). */
-.control { display: flex; align-items: center; min-width: 0; min-height: var(--control-height-md); border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); transition: border-color var(--duration-fast) var(--ease-standard); }
+.control { display: flex; align-items: center; min-width: 0; min-height: var(--control-height-md); border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--surface); transition: border-color var(--duration-fast) var(--ease-standard); }
 .field[data-size="sm"] .control { min-height: var(--control-height-sm); }
 @media (hover: hover) and (pointer: fine) { .control:hover:not([data-disabled], [data-invalid]) { border-color: var(--foreground); } }
 .control:focus-within { border-color: var(--foreground); }

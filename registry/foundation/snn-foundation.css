@@ -37,6 +37,10 @@
   --border: oklch(93.5% 0 0);
   --border-subtle: oklch(96.5% 0 0);
   --border-strong: oklch(82% 0 0);
+  /* Denetim sınırı: giriş, seçim, onay kutusu gibi öğenin yerini gösteren çizgi. WCAG 1.4.11 her yüzeyde 3:1 ister;
+     --border ve --border-strong süs çizgisidir, bu eşiği tutmaz (test/contrast.test.mjs). */
+  --border-control: oklch(63% 0 0);
+  --border-control-hover: oklch(50% 0 0);
   --accent: oklch(33% 0 0);
   --accent-strong: oklch(24% 0 0);
   --accent-subtle: oklch(33% 0 0 / .1);
@@ -99,6 +103,8 @@
   --border: oklch(29% 0 0);
   --border-subtle: oklch(25% 0 0);
   --border-strong: oklch(40% 0 0);
+  --border-control: oklch(55% 0 0);
+  --border-control-hover: oklch(66% 0 0);
   --focus-ring: transparent;
   --accent: oklch(80% 0 0);
   --accent-strong: oklch(91% 0 0);

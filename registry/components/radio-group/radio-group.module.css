@@ -13,7 +13,7 @@
 .option input { position: absolute; opacity: 0; }
 /* Satırlar yığın bağlamı değildir; bu yüzden işaretleri ve metinleri vurgunun üstüne çıkar, kenarlık ve dolgu altında kalır. */
 .option > span { position: relative; z-index: 2; }
-.mark { display: grid; width: 17px; height: 17px; flex: 0 0 auto; place-items: center; border: 1px solid var(--border-strong); border-radius: 50%; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
+.mark { display: grid; width: 17px; height: 17px; flex: 0 0 auto; place-items: center; border: 1px solid var(--border-control); border-radius: 50%; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
 /* 7px, noktayı işaretin 15px iç alanında tam piksellerde tutar. */
 .mark::after, .dot { grid-area: 1 / 1; width: 7px; height: 7px; border-radius: 50%; background: var(--foreground); }
 /* İşaretçi basılıyken soluk bir nokta seçimi önceden gösterir, bırakınca gerçek nokta yayla girer. */
