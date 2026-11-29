@@ -72,7 +72,9 @@ export function InboxTriage({ messages, onMove, onRead, loading = false, pageSiz
   const [notice, setNotice] = useState<Notice | null>(null);
   const [note, setNote] = useState("");
 
-  useEffect(() => { setItems(messages); }, [messages]);
+  // Dışarıdan gelen mesaj listesi değişince yerel kopya yenilenir.
+  const [prevMessages, setPrevMessages] = useState(messages);
+  if (messages !== prevMessages) { setPrevMessages(messages); setItems(messages); }
 
   const inFolder = useMemo(() => items.filter(message => message.folder === folder), [items, folder]);
   const visible = useMemo(() => (onlyUnread ? inFolder.filter(message => message.unread) : inFolder), [inFolder, onlyUnread]);

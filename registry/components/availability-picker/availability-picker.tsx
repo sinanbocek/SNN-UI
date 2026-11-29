@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { date } from "@snn/abacus-core";
@@ -95,7 +95,12 @@ export function AvailabilityPicker({ title, durationMinutes, timezoneLabel, part
     return -1;
   }, [shown, dayIndex]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { if (phase !== "idle" && phase !== "busy") setPhase("idle"); }, [slotStart]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Seçilen saat değişince onay/hata durumu sıfırlanır (işlem sürerken dokunulmaz).
+  const [prevSlotStart, setPrevSlotStart] = useState(slotStart);
+  if (slotStart !== prevSlotStart) {
+    setPrevSlotStart(slotStart);
+    if (phase !== "idle" && phase !== "busy") setPhase("idle");
+  }
 
   function selectDay(index: number) {
     const target = shown[index];

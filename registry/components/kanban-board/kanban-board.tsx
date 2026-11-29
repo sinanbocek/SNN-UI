@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
@@ -118,8 +118,10 @@ export function KanbanBoard({ name, cards, columns, people = [], tags = [], curr
   const [alert, setAlert] = useState("");
   const [failure, setFailure] = useState<{ retry: () => void } | null>(null);
 
-  useEffect(() => { setItems(cards); }, [cards]);
-  placeholderRef.current = placeholder;
+  // Dışarıdan gelen kart listesi değişince yerel kopya yenilenir.
+  const [prevCards, setPrevCards] = useState(cards);
+  if (cards !== prevCards) { setPrevCards(cards); setItems(cards); }
+  useLayoutEffect(() => { placeholderRef.current = placeholder; });
 
   const personOf = (id?: string) => people.find(person => person.id === id);
   const tagOf = (id?: string) => tags.find(tag => tag.id === id);
@@ -256,7 +258,13 @@ export function KanbanBoard({ name, cards, columns, people = [], tags = [], curr
     void commit(items.map(card => (card.id === open.id ? { ...card, ...patch } : card)), items);
   }
 
-  useEffect(() => { setDueText(open?.due ? date.format(open.due, "short") : ""); setDueError(""); }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Açılan kart değişince tarih alanı o kartın değerine döner.
+  const [prevOpenId, setPrevOpenId] = useState(openId);
+  if (openId !== prevOpenId) {
+    setPrevOpenId(openId);
+    setDueText(open?.due ? date.format(open.due, "short") : "");
+    setDueError("");
+  }
 
   function commitDue() {
     if (dueText.trim() === "") { setDueError(""); patchOpen({ due: undefined }); return; }

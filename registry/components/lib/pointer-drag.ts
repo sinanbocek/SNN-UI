@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 
 /** Sürüklenen öğenin anlık durumu. Konumlar pencereye göredir (viewport). */
@@ -52,7 +52,7 @@ export function findDropTarget(x: number, y: number, selector: string): HTMLElem
  */
 export function usePointerDrag<T>(options: PointerDragOptions<T> = {}) {
   const opts = useRef(options);
-  opts.current = options;
+  useLayoutEffect(() => { opts.current = options; });
   const [drag, setDrag] = useState<PointerDragState<T> | null>(null);
   const live = useRef<PointerDragState<T> | null>(null);
   const cleanup = useRef<(() => void) | null>(null);

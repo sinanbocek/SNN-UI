@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
 import { Button } from "../button/button";
 import { useReducedMotionSafe } from "../lib/viz-utils";
@@ -43,12 +43,12 @@ export function JourneyFlow({ data, channels, channel, onChannelChange, title = 
   const drops = useMemo(() => data && facts ? topDrops(data, facts) : [], [data, facts]);
 
   // Kanal değişince "{n} ziyaret, {n} ücretli plan" duyurulur; seçili adım yeni kanalda yoksa kalkar.
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
+  const [prevChannel, setPrevChannel] = useState(channel);
+  if (channel !== prevChannel) {
+    setPrevChannel(channel);
     if (facts) setAnnounce(channelAnnouncement(facts, totalLabel, finalLabel));
     setSelected(current => current && facts?.nodes.has(current) ? current : null);
-  }, [channel]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   const labelOf = (id: string) => facts?.nodes.get(id)?.label ?? id;
 
