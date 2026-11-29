@@ -40,8 +40,13 @@ export function MediaPlayer({ tracks, defaultIndex = 0, defaultVolume = .7, onTr
   const track = tracks[index];
 
   useEffect(() => { if (audio.current) { audio.current.volume = volume; audio.current.muted = muted; } }, [volume, muted]);
-  useEffect(() => {
+  // Parça değişince konum, süre ve durumlar baştan başlar.
+  const [prevTrackId, setPrevTrackId] = useState(track?.id);
+  if (track?.id !== prevTrackId) {
+    setPrevTrackId(track?.id);
     setPosition(0); setDuration(track?.duration ?? 0); setError(false); setLoading(true);
+  }
+  useEffect(() => {
     const node = audio.current;
     if (!node || !track) return;
     node.load();

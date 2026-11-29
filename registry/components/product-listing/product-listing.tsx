@@ -140,7 +140,9 @@ export function ProductListing({ title, products, colors, cartCount, onAddToCart
   const update = (next: Partial<Filters>, nextSort = sort) => { const merged = { ...filters, ...next }; setFilters(merged); onChange?.({ filters: merged, sort: nextSort }); };
   const toggle = (key: "colors" | "sizes", value: string) => update({ [key]: filters[key].includes(value) ? filters[key].filter(item => item !== value) : [...filters[key], value] });
   const clear = () => update(initialFilters(bounds));
-  useEffect(() => { if (!narrow) setSheet(false); }, [narrow]);
+  // Geniş kipe geçince süzgeç çekmecesi kapanır.
+  const [prevNarrow, setPrevNarrow] = useState(narrow);
+  if (narrow !== prevNarrow) { setPrevNarrow(narrow); if (!narrow) setSheet(false); }
 
   const panel = <div className={styles.panel}>
     <section><h3 className={styles.legend}>Fiyat</h3><RangeSlider bounds={bounds} value={filters.range} onChange={range => update({ range })} /></section>

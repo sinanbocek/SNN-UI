@@ -74,10 +74,12 @@ export function SettingsCommand({ sections, items, values, onSave, suggestedIds 
   const paletteInput = useRef<HTMLInputElement>(null);
 
   // Dışarıdan gelen kaydedilmiş değerler değişirse, kullanıcının dokunmadığı alanlar yeni değere uyar.
-  useEffect(() => {
+  const [prevValues, setPrevValues] = useState(values);
+  if (values !== prevValues) {
+    setPrevValues(values);
     setDraft(current => Object.fromEntries(Object.entries(values).map(([id, value]) => [id, current[id] !== saved[id] ? current[id] ?? value : value])));
     setSaved(values);
-  }, [values]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   const changedIds = useMemo(() => items.filter(item => draft[item.id] !== saved[item.id]).map(item => item.id), [items, draft, saved]);
   const errors = useMemo(() => {

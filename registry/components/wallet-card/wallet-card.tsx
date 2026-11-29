@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
 import { Button } from "../button/button";
@@ -68,7 +68,9 @@ export function WalletCard({ accounts, periods, defaultAccount, onSubmit, onView
   const step = reduced ? { duration: 0 } : motionTokens.spring.smooth;
   const check = action ? checkAmount(raw, action, balanceMinor) : null;
 
-  useEffect(() => { setError(null); }, [raw, action]);
+  // Tutar ya da işlem değişince eski hata silinir.
+  const [prevInput, setPrevInput] = useState({ raw, action });
+  if (prevInput.raw !== raw || prevInput.action !== action) { setPrevInput({ raw, action }); setError(null); }
 
   if (loading || !account) return <div className={styles.root} aria-busy="true" role="status" aria-label="Hesap yükleniyor"><div className={styles.skeleton}><span /><span /><span /></div></div>;
 
